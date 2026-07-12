@@ -72,8 +72,8 @@ class Visualization:
 
         self.timer = QtCore.QTimer()
         # Precise timer: the default CoarseTimer is limited by the host timer
-        # granularity (~15 ms on Windows) and caps the rate near 21 Hz; a precise
-        # timer holds the 33 ms interval and reaches the ~30 Hz target.
+        # granularity (~15 ms on Windows) and caps the frame rate near 21 Hz; a
+        # precise timer holds the 33 ms interval and reaches the ~30 Hz target.
         self.timer.setTimerType(QtCore.Qt.PreciseTimer)
         self.timer.timeout.connect(self._tick)
 
