@@ -56,19 +56,18 @@ ar-visual-feedback-platform/
 │       ├── publisher_stub.py                 template for your own signal
 │       └── visualization_target_example.py   fuller worked visualization
 ├── headset/                 Device C — the HoloLens 2
-│   ├── app/                 the prebuilt .appx/.msix + .cer  (sideload this)
-│   ├── unity/               Unity source (only needed to modify the app itself)
+│   ├── app/                 the prebuilt .msix/.appx + .cer  (sideload this)
 │   ├── server_config.txt.example   points the headset at your compute host
 │   └── README.md            sideload + configuration steps
 └── scripts/
     └── benchmark_client.py  dev tool: stands in for the headset and measures throughput
 ```
 
-> **Note on the headset package:** `headset/app/` contains the prebuilt HoloLens 2
-> app (`AR Visual Feedback_1.0.0.0_ARM64_Master.msix`, ~34 MB) and its signing
-> certificate, ready to sideload. The compute host also works and can be
-> benchmarked entirely without a headset (see below). See
-> [`headset/app/README.md`](headset/app/README.md) and
+> **Note on the headset package:** `headset/app/` is where the prebuilt HoloLens 2
+> app (`.msix`/`.appx` + its signing `.cer`) is sideloaded from. It is currently
+> **empty**, pending a new build. The compute host works and can be benchmarked
+> entirely without a headset (see below). The Unity source for the app is not
+> included in this repo. See [`headset/app/README.md`](headset/app/README.md) and
 > [`headset/README.md`](headset/README.md).
 
 ---
@@ -158,10 +157,10 @@ exceed these numbers.
 > already applied to `visualization.py` and the target-example visualization.
 
 **Not yet verified:** the end-to-end path to a *physical* HoloLens (WebSocket over
-Wi-Fi + on-device JPEG decode and display) has **not** been measured. The prebuilt
-app in `headset/app/` is included but the deployment-network round trip still needs
-validation on real hardware. The "verified performance" numbers above cover the
-**compute host (Device B) only**.
+Wi-Fi + on-device JPEG decode and display) has **not** been measured. Once a
+headset package is placed in `headset/app/` and sideloaded, the deployment-network
+round trip still needs validation on real hardware. The "verified performance"
+numbers above cover the **compute host (Device B) only**.
 
 ---
 
