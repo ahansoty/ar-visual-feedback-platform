@@ -1,0 +1,20 @@
+LICENSE PLACEHOLDER
+===================
+
+No license has been selected for this repository yet.
+
+Until a license is added here, no rights are granted to use, copy, modify, or
+distribute this software beyond what applies by default. If you intend for
+others (for example, other labs) to use this platform, replace the contents of
+this file with a chosen license.
+
+Suggested choices for a reusable research tool:
+  - MIT          (permissive, simplest)
+  - Apache-2.0   (permissive, with an explicit patent grant)
+  - BSD-3-Clause (permissive)
+
+To add one on GitHub: Add file -> Create new file -> name it "LICENSE" and use
+the "Choose a license template" button, or paste the license text here and fill
+in the year and copyright holder.
+
+Copyright (c) 2026 <YOUR NAME>

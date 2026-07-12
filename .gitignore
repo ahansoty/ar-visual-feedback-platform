@@ -1,0 +1,43 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# ---- Virtual environments ----
+venv/
+.venv/
+env/
+ENV/
+
+# ---- OS cruft ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Editors ----
+.vscode/
+.idea/
+*.swp
+
+# ---- Unity (regenerated on open; never commit) ----
+headset/unity/Library/
+headset/unity/Temp/
+headset/unity/Obj/
+headset/unity/obj/
+headset/unity/Build/
+headset/unity/Builds/
+headset/unity/BuildV1/
+headset/unity/Logs/
+headset/unity/UserSettings/
+headset/unity/.vs/
+*.csproj.user
+
+# ---- HoloLens build output (large; the shippable .appx/.cer live in headset/app/) ----
+*.appxupload
+*.appxsym
+
+# ---- Never commit signing private keys ----
+*.pfx

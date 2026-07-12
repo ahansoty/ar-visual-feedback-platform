@@ -1,0 +1,14 @@
+# Compute host dependencies.
+#
+# Install with:
+#     pip install -r requirements.txt
+#
+# Note: pylsl depends on the native liblsl library. On Windows this is bundled
+# with the pip wheel; on Linux and macOS it may require separate installation.
+# See https://github.com/labstreaminglayer/liblsl for details.
+
+pylsl>=1.16
+websockets>=11.0
+pyqtgraph>=0.13
+PyQt5>=5.15
+numpy>=1.24
