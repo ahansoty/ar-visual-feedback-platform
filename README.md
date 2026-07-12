@@ -64,9 +64,12 @@ ar-visual-feedback-platform/
     └── benchmark_client.py  dev tool: stands in for the headset and measures throughput
 ```
 
-> **Note on the headset package:** `headset/app/` does not yet contain the
-> compiled `.appx`/`.cer` — the app build is pending. The compute host works and
-> can be benchmarked entirely without it (see below). See `headset/app/README.md`.
+> **Note on the headset package:** `headset/app/` contains the prebuilt HoloLens 2
+> app (`AR Visual Feedback_1.0.0.0_ARM64_Master.msix`, ~34 MB) and its signing
+> certificate, ready to sideload. The compute host also works and can be
+> benchmarked entirely without a headset (see below). See
+> [`headset/app/README.md`](headset/app/README.md) and
+> [`headset/README.md`](headset/README.md).
 
 ---
 

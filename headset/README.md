@@ -22,8 +22,9 @@ headset/
 
 ## 1. Sideload the app onto the HoloLens 2
 
-> The package and certificate are not committed yet. See `app/README.md`. Once
-> `app/` contains an `.appx`/`.msix` and its `.cer`, follow the steps below.
+> The package and certificate are in [`app/`](app/):
+> `AR Visual Feedback_1.0.0.0_ARM64_Master.msix` (~34 MB) and its matching
+> `.cer`. See [`app/README.md`](app/README.md) for package details.
 
 ### a. Enable Developer Mode + Device Portal on the HoloLens
 
@@ -43,10 +44,11 @@ turn on **Developer Mode** and **Device Portal**.
 
 1. In Device Portal, go to **Views → Apps**.
 2. Under **Deploy apps → Local Storage**:
-   - **Certificate:** choose the `.cer` file from `app/` (select "I want to
-     install an optional certificate/dependency"). Installing the certificate is
-     required or the app install will fail.
-   - **App package:** choose the `.appx`/`.msix` file from `app/`.
+   - **Certificate:** choose `AR Visual Feedback_1.0.0.0_ARM64_Master.cer` from
+     `app/` (select "I want to install an optional certificate/dependency").
+     Installing the certificate is required or the app install will fail.
+   - **App package:** choose `AR Visual Feedback_1.0.0.0_ARM64_Master.msix` from
+     `app/`.
 3. Click **Install** and wait for it to complete. The app then appears in the
    headset's **All apps** list.
 
