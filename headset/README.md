@@ -40,17 +40,26 @@ turn on **Developer Mode** and **Device Portal**.
   device-portal username/password and pair the device with a PIN shown on the
   headset.
 
-### c. Install the certificate, then the app
+### c. Install the certificate FIRST, then the app
+
+The package is signed with a **self-signed certificate** (`CN=DefaultCompany`,
+valid until **2027-07-12**). A HoloLens will reject the `.msix` unless that
+certificate is already trusted, so the `.cer` must be installed **before** the
+package.
 
 1. In Device Portal, go to **Views → Apps**.
 2. Under **Deploy apps → Local Storage**:
-   - **Certificate:** choose `AR Visual Feedback_1.0.0.0_ARM64_Master.cer` from
-     `app/` (select "I want to install an optional certificate/dependency").
-     Installing the certificate is required or the app install will fail.
-   - **App package:** choose `AR Visual Feedback_1.0.0.0_ARM64_Master.msix` from
-     `app/`.
+   - **Step 1 — Certificate (do this first):** choose
+     `AR Visual Feedback_1.0.0.0_ARM64_Master.cer` from `app/` (select "I want to
+     install an optional certificate/dependency"). This adds it to the device's
+     trusted store. If you skip this, the app install fails with a trust error.
+   - **Step 2 — App package:** choose
+     `AR Visual Feedback_1.0.0.0_ARM64_Master.msix` from `app/`.
 3. Click **Install** and wait for it to complete. The app then appears in the
    headset's **All apps** list.
+
+> When the certificate expires (2027-07-12), rebuild/re-sign the app to produce a
+> fresh `.cer` + `.msix`; already-installed copies keep running.
 
 > Alternative: you can also install by copying the files to the headset and using
 > the on-device installer, but Device Portal is the most reliable path.

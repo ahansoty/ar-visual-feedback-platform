@@ -41,3 +41,7 @@ headset/unity/.vs/
 
 # ---- Never commit signing private keys ----
 *.pfx
+
+# ---- Gait/symmetry-index-specific Python (lives in the Unity project source,
+#      but is signal-specific and does not belong in this signal-agnostic repo) ----
+headset/unity/python/
