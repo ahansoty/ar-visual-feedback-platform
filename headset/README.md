@@ -12,22 +12,24 @@ requires the compute host.
 
 ```
 headset/
-├── app/                     prebuilt .msix/.appx + .cer   (sideload this)
+├── app/                     prebuilt .msix + .cer   (sideload this)
+│   ├── AR Visual Feedback_1.0.0.0_ARM64_Master.msix
+│   └── AR Visual Feedback_1.0.0.0_ARM64_Master.cer
 ├── server_config.txt.example  points the headset at your compute host
 └── README.md
 ```
 
 > The Unity source project is **not** included in this repo — the headset app is
-> distributed as a prebuilt package only. Place the package and its certificate in
-> [`app/`](app/).
+> distributed as a prebuilt package only. The package (`.msix`) and its certificate
+> (`.cer`) are in [`app/`](app/), ready to sideload.
 
 ---
 
 ## 1. Sideload the app onto the HoloLens 2
 
-> Place the app package (`.msix`/`.appx`) and its `.cer` in [`app/`](app/), then
-> follow the steps below. See [`app/README.md`](app/README.md) for what to put
-> there. (`app/` is currently empty pending a new build.)
+> The app package and its `.cer` are already in [`app/`](app/); the steps below
+> install them onto the headset. See [`app/README.md`](app/README.md) for the
+> package details (name, version, certificate).
 
 ### a. Enable Developer Mode + Device Portal on the HoloLens
 
@@ -51,11 +53,13 @@ will reject the package unless that certificate is already installed, so the
 
 1. In Device Portal, go to **Views → Apps**.
 2. Under **Deploy apps → Local Storage**:
-   - **Step 1 — Certificate (do this first):** choose the `.cer` from `app/`
-     (select "I want to install an optional certificate/dependency"). This adds it
-     to the device's trusted store. If you skip this, the app install fails with a
-     trust error.
-   - **Step 2 — App package:** choose the `.msix`/`.appx` from `app/`.
+   - **Step 1 — Certificate (do this first):** choose
+     `AR Visual Feedback_1.0.0.0_ARM64_Master.cer` from `app/` (select "I want to
+     install an optional certificate/dependency"). This adds it to the device's
+     trusted store. If you skip this, the app install fails with a trust error.
+   - **Step 2 — App package:** choose
+     `AR Visual Feedback_1.0.0.0_ARM64_Master.msix` from `app/`. No dependencies
+     need to be added.
 3. Click **Install** and wait for it to complete. The app then appears in the
    headset's **All apps** list.
 
@@ -80,8 +84,9 @@ host's IPv4 address and port:
 
 Place `server_config.txt` in the app's **LocalState** folder on the HoloLens.
 Using Device Portal: **Views → File explorer →
-`LocalAppData\<AppName>\LocalState`**, then upload `server_config.txt` there.
-Relaunch the app after changing it.
+`LocalAppData\ARVisualFeedback\LocalState`** (the folder may appear under the
+full package family name), then upload `server_config.txt` there. Relaunch the
+app after changing it.
 
 > Find the compute host's IPv4 with `ipconfig` on the Windows PC (look for the
 > adapter on the same network as the HoloLens). Both devices must be on the same
