@@ -182,5 +182,12 @@ cover the **compute host (Device B) only**.
 
 ## License
 
-No license has been selected yet — see [`LICENSE`](LICENSE). Add one before
-distributing to other labs.
+Released under the **MIT License** — see [`LICENSE`](LICENSE). You are free to
+use, modify, and redistribute this platform, including for other labs and
+research groups.
+
+> **Dependency note:** the compute host uses **PyQt5**, which is licensed GPLv3
+> (dual-licensed GPL/commercial). This MIT license covers *this repository's own
+> code*; redistributing a combined work that bundles PyQt5 carries PyQt5's GPL
+> obligations. To keep a fully permissive stack, `pyqtgraph` can run on
+> **PySide6 (LGPL)** instead — close to a drop-in backend swap.

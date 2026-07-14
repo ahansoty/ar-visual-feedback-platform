@@ -1,20 +1,22 @@
-LICENSE PLACEHOLDER
-===================
+MIT License
 
-No license has been selected for this repository yet.
+Copyright (c) 2026 Aditya Hansoty, Rehabilitation Robotics Lab,
+University of Illinois Chicago
 
-Until a license is added here, no rights are granted to use, copy, modify, or
-distribute this software beyond what applies by default. If you intend for
-others (for example, other labs) to use this platform, replace the contents of
-this file with a chosen license.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-Suggested choices for a reusable research tool:
-  - MIT          (permissive, simplest)
-  - Apache-2.0   (permissive, with an explicit patent grant)
-  - BSD-3-Clause (permissive)
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-To add one on GitHub: Add file -> Create new file -> name it "LICENSE" and use
-the "Choose a license template" button, or paste the license text here and fill
-in the year and copyright holder.
-
-Copyright (c) 2026 <YOUR NAME>
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
