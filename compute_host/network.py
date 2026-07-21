@@ -13,10 +13,16 @@ Behavior of note:
   * When no client is connected, broadcast_frame() returns immediately, so the
     compute host incurs no network cost when running standalone. This permits
     development of a visualization with no headset present.
-  * Frames are sent to all clients concurrently, so a slow client cannot delay
-    delivery to others. Each send is bounded by a timeout, and a client that
-    fails to respond (for example, a headset that has been powered off or moved
-    out of range) is removed so that its connection cannot stall the broadcast.
+  * Each client is served from a single-frame mailbox: when a frame is submitted
+    while that client's previous frame is still in flight, the older frame is
+    discarded and replaced. A slow client therefore always receives the most
+    recent frame rather than accumulating a backlog, and cannot delay delivery
+    to others. A client that fails to respond (for example, a headset powered
+    off or moved out of range) is removed.
+  * Nagle's algorithm is disabled (TCP_NODELAY) and per-message compression is
+    turned off. Rendered frames are already JPEG-compressed, so both settings
+    would only add latency; disabling them transmits each frame with minimal
+    delay.
 
 This module transports image frames only and has no knowledge of their content,
 and therefore does not require modification when the signal or visualization is
@@ -24,6 +30,7 @@ changed.
 """
 
 import asyncio
+import socket
 import threading
 
 import websockets
@@ -35,7 +42,9 @@ class FrameStreamer:
     def __init__(self, host=config.WEBSOCKET_HOST, port=config.WEBSOCKET_PORT):
         self.host = host
         self.port = port
-        self.clients = set()
+        # Each connected client maps to a single-slot queue holding only its
+        # most recent undelivered frame (see broadcast_frame).
+        self.clients = {}
         self.loop = None
         self._thread = None
         self._server = None
@@ -61,11 +70,14 @@ class FrameStreamer:
         # max_size bounds the size of an inbound message. The ping keepalive
         # allows the server to detect a client that has disconnected without a
         # clean close (for example, a headset that lost power or left range).
+        # compression is disabled: JPEG frames do not compress further, so
+        # per-message deflate would only add CPU cost and latency.
         return await websockets.serve(
             self._handler, self.host, self.port,
             max_size=10 * 1024 * 1024,
             ping_interval=20,
             ping_timeout=10,
+            compression=None,
         )
 
     async def _handler(self, websocket, *_):
@@ -75,8 +87,23 @@ class FrameStreamer:
         older versions of the websockets library, allowing this handler to work
         across versions.
         """
-        self.clients.add(websocket)
-        print(f"[net] client connected ({len(self.clients)} total)", flush=True)
+        # Disable Nagle's algorithm so a multi-segment JPEG frame is not held
+        # waiting on delayed-ACK before its final segment is sent.
+        try:
+            sock = websocket.transport.get_extra_info("socket")
+            if sock is not None:
+                sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        except (AttributeError, OSError):
+            pass  # some websockets versions enable TCP_NODELAY by default
+
+        # One-slot mailbox holding this client's most recent undelivered frame;
+        # a dedicated sender task drains it (see _sender).
+        queue = asyncio.Queue(maxsize=1)
+        self.clients[websocket] = queue
+        print(
+            f"[net] client connected ({len(self.clients)} total)", flush=True)
+
+        sender = asyncio.create_task(self._sender(websocket, queue))
         try:
             # No inbound messages are expected; iterating keeps the connection
             # open and returns when the client disconnects.
@@ -85,9 +112,30 @@ class FrameStreamer:
         except Exception:
             pass
         finally:
-            self.clients.discard(websocket)
+            sender.cancel()
+            self.clients.pop(websocket, None)
             print(f"[net] client disconnected ({len(self.clients)} total)",
                   flush=True)
+
+    async def _sender(self, websocket, queue):
+        """Transmit frames to one client, one at a time.
+
+        Because the mailbox holds at most one frame, frames submitted while a
+        send is in progress collapse to the newest, so the client never receives
+        a stale backlog. A send that cannot complete within the timeout removes
+        the client by closing the connection.
+        """
+        try:
+            while True:
+                frame = await queue.get()
+                await asyncio.wait_for(websocket.send(frame), timeout=2.0)
+        except asyncio.CancelledError:
+            pass
+        except Exception:
+            try:
+                await websocket.close()
+            except Exception:
+                pass
 
     # -- Broadcast (invoked from the render thread) -------------------------
 
@@ -99,25 +147,21 @@ class FrameStreamer:
         """
         if not self.clients or self.loop is None:
             return
-        asyncio.run_coroutine_threadsafe(self._broadcast(jpeg_bytes), self.loop)
+        self.loop.call_soon_threadsafe(self._enqueue_latest, jpeg_bytes)
 
-    async def _broadcast(self, data):
-        # Snapshot the client set, as it may be modified during the awaits.
-        clients = list(self.clients)
-        if not clients:
-            return
-        results = await asyncio.gather(*(self._safe_send(c, data)
-                                         for c in clients))
-        for client, ok in zip(clients, results):
-            if not ok:
-                self.clients.discard(client)
-
-    async def _safe_send(self, client, data):
-        try:
-            await asyncio.wait_for(client.send(data), timeout=2.0)
-            return True
-        except Exception:
-            return False
+    def _enqueue_latest(self, jpeg_bytes):
+        # Runs on the event-loop thread. For each client, replace any unsent
+        # frame with this one so that only the most recent frame is delivered.
+        for queue in self.clients.values():
+            if queue.full():
+                try:
+                    queue.get_nowait()
+                except asyncio.QueueEmpty:
+                    pass
+            try:
+                queue.put_nowait(jpeg_bytes)
+            except asyncio.QueueFull:
+                pass
 
     def stop(self):
         """Stop the server event loop."""

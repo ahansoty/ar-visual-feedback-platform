@@ -30,7 +30,7 @@ and so on). No part of this module is specific to any particular measurement.
 """
 
 import pyqtgraph as pg
-from pyqtgraph.Qt import QtCore, QtGui
+from pyqtgraph.Qt import QtCore, QtGui, QtWidgets
 
 import config
 
@@ -43,10 +43,17 @@ class Visualization:
         # Render surface: fixed size, black background.
         self.app = pg.mkQApp("AR Visual Feedback")
         self.win = pg.GraphicsLayoutWidget(show=False,
-                                            size=(config.WINDOW_WIDTH,
-                                                  config.WINDOW_HEIGHT))
+                                           size=(config.WINDOW_WIDTH,
+                                                 config.WINDOW_HEIGHT))
         self.win.resize(config.WINDOW_WIDTH, config.WINDOW_HEIGHT)
         self.win.setBackground(config.BACKGROUND)
+
+        # Repaint the full viewport each frame. The default MinimalViewportUpdate
+        # can leave the pixels a shrinking item vacated uncleared, producing
+        # on-screen ghosting; this affects the displayed window only, not the
+        # transmitted frames.
+        self.win.setViewportUpdateMode(
+            QtWidgets.QGraphicsView.FullViewportUpdate)
 
         # Scene construction. Replace the items below to define a different
         # visual representation.
@@ -96,8 +103,18 @@ class Visualization:
         if self.streamer is None:
             return
 
-        image = self.win.grab().toImage().convertToFormat(
-            QtGui.QImage.Format_RGB888)
+        image = self.win.grab().toImage()
+
+        # Scale to the transmitted size before encoding (a no-op when STREAM_*
+        # equals WINDOW_*). Fewer pixels reduce encode time, payload size, and
+        # headset decode time; FastTransformation keeps the scale itself cheap.
+        if (image.width() != config.STREAM_WIDTH
+                or image.height() != config.STREAM_HEIGHT):
+            image = image.scaled(config.STREAM_WIDTH, config.STREAM_HEIGHT,
+                                 QtCore.Qt.IgnoreAspectRatio,
+                                 QtCore.Qt.FastTransformation)
+
+        image = image.convertToFormat(QtGui.QImage.Format_RGB888)
 
         byte_array = QtCore.QByteArray()
         buffer = QtCore.QBuffer(byte_array)

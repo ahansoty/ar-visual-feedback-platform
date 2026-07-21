@@ -47,10 +47,19 @@ WEBSOCKET_PORT = 8765
 # 30 Hz).
 UPDATE_INTERVAL_MS = 33
 
-# Render surface dimensions, in pixels. Must match the source dimensions
-# expected by the headset application.
+# Render surface dimensions, in pixels. This is the size of the on-screen
+# window and of the captured frame before any optional downscaling.
 WINDOW_WIDTH = 960
 WINDOW_HEIGHT = 540
+
+# Transmitted frame dimensions, in pixels. Each captured frame is scaled to this
+# size before JPEG encoding. Leaving these equal to the window dimensions (the
+# default) transmits at full resolution; setting them smaller reduces bandwidth
+# and latency at the cost of detail. These transmitted dimensions -- not the
+# window dimensions -- must match the source dimensions expected by the headset
+# application.
+STREAM_WIDTH = WINDOW_WIDTH
+STREAM_HEIGHT = WINDOW_HEIGHT
 
 # JPEG encoding quality, from 1 to 100. Lower values reduce bandwidth and
 # latency at the cost of image fidelity.
