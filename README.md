@@ -156,12 +156,6 @@ exceed these numbers.
 > `PreciseTimer` in `visualization.py` restored the full ~30 Hz. This fix is
 > already applied to `visualization.py` and the target-example visualization.
 
-**Not yet verified:** the prebuilt headset package is now in `headset/app/`, but
-the end-to-end path to a *physical* HoloLens (sideload → WebSocket over Wi-Fi →
-on-device JPEG decode and display) has **not** been measured. That round trip
-still needs validation on real hardware. The "verified performance" numbers above
-cover the **compute host (Device B) only**.
-
 ---
 
 ## Troubleshooting
